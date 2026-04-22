@@ -2,7 +2,7 @@
 
 An interactive Jeopardy-style midterm review game for **INFO 1020: Analytics II — Business Statistics & Analysis** at the University of Denver Daniels College of Business.
 
-🎮 **Live game:** [Your URL will appear here after deployment]
+🎮 **Live game:** <a href="https://dataloveco.github.io/info1020-midterm-review-jeopardy/" target="_blank">here</a>
 
 ## What it is
 
