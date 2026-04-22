@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INFO 1020 – Midterm Review Jeopardy</title>
+<style>
+  /* ================= Fonts & tokens ================= */
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Anton&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap');
+
+  :root {
+    --jeo-navy: #0b1d5c;
+    --jeo-navy-dark: #081445;
+    --jeo-navy-light: #1a2e7d;
+    --jeo-gold: #f4c430;
+    --jeo-gold-bright: #ffd84a;
+    --cream: #faf6ed;
+    --du-crimson: #8B0000;
+    --du-crimson-bright: #a81919;
+    --ink: #0a0f2c;
+    --muted: #6b7280;
+    --slate: #2b3558;
+    --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    --inner-shadow: inset 0 0 0 3px rgba(244, 196, 48, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    font-family: 'Oswald', sans-serif;
+    background:
+      radial-gradient(ellipse at top, #122372 0%, #081445 60%, #050e2f 100%);
+    color: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ================= Top banner ================= */
+  .banner {
+    background: linear-gradient(180deg, var(--du-crimson) 0%, #6b0000 100%);
+    padding: 0.5rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--jeo-gold);
+    flex-shrink: 0;
+  }
+  .banner h1 {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.35rem;
+    letter-spacing: 0.08em;
+    color: var(--cream);
+    text-transform: uppercase;
+  }
+  .banner .subtitle {
+    font-family: 'Libre Caslon Text', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--jeo-gold);
+    letter-spacing: 0.02em;
+  }
+  .banner-controls {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .btn {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid rgba(250, 246, 237, 0.4);
+    background: transparent;
+    color: var(--cream);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .btn:hover {
+    background: rgba(244, 196, 48, 0.2);
+    border-color: var(--jeo-gold);
+    color: var(--jeo-gold-bright);
+  }
+
+  /* ================= Main layout ================= */
+  .main-area {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  /* ================= Board ================= */
+  .board-wrap {
+    padding: 1rem 1rem 0.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .board {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: auto repeat(5, 1fr);
+    gap: 5px;
+    padding: 5px;
+    background: #000;
+    border: 2px solid var(--jeo-gold);
+    box-shadow: var(--card-shadow), var(--inner-shadow);
+  }
+
+  .category {
+    background: linear-gradient(180deg, var(--jeo-navy-light) 0%, var(--jeo-navy) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    text-align: center;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.8rem, 1.2vw, 1.15rem);
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--cream);
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+    min-height: 80px;
+  }
+
+  .cell {
+    background: linear-gradient(180deg, var(--jeo-navy-light) 0%, var(--jeo-navy) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.75rem);
+    color: var(--jeo-gold);
+    text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    letter-spacing: 0.02em;
+  }
+  .cell:hover:not(.played) {
+    background: linear-gradient(180deg, #2d47a0 0%, #1a2e7d 100%);
+    transform: scale(0.98);
+    box-shadow: inset 0 0 0 2px var(--jeo-gold);
+  }
+  .cell.played {
+    background: #050e2f;
+    color: transparent;
+    cursor: default;
+  }
+
+  /* ================= Scoring panel ================= */
+  .score-panel {
+    background: rgba(8, 20, 69, 0.8);
+    border-left: 2px solid var(--jeo-gold);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow-y: auto;
+  }
+  .score-panel h2 {
+    font-family: 'Anton', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    color: var(--jeo-gold);
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+    text-align: center;
+  }
+  .team {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(244, 196, 48, 0.25);
+    padding: 0.5rem;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .team.active { border-color: var(--jeo-gold); background: rgba(244, 196, 48, 0.08); }
+  .team-name {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    color: var(--cream);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed rgba(250, 246, 237, 0.2);
+    padding: 0.15rem 0.25rem;
+    width: 100%;
+    text-transform: uppercase;
+    outline: none;
+  }
+  .team-name:focus { border-bottom-color: var(--jeo-gold); }
+  .score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .score {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.35rem;
+    color: var(--jeo-gold-bright);
+    min-width: 70px;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+  }
+  .score.negative { color: #ff6b6b; }
+  .score-btns { display: flex; gap: 3px; flex-wrap: wrap; }
+  .score-btn {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.68rem;
+    padding: 0.15rem 0.3rem;
+    border: 1px solid rgba(244, 196, 48, 0.4);
+    background: transparent;
+    color: var(--cream);
+    cursor: pointer;
+    border-radius: 2px;
+    min-width: 34px;
+    transition: all 0.1s;
+  }
+  .score-btn:hover { background: var(--jeo-gold); color: var(--jeo-navy); }
+  .score-btn.minus:hover { background: var(--du-crimson); color: var(--cream); border-color: var(--du-crimson); }
+
+  /* ================= Full-screen question overlay ================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, var(--jeo-navy-light) 0%, var(--jeo-navy-dark) 100%);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    animation: fadeIn 0.3s ease-out;
+  }
+  .overlay.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(1.05); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .overlay-topbar {
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--jeo-gold);
+    flex-shrink: 0;
+  }
+  .overlay-category {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.1rem;
+    color: var(--cream);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .overlay-value {
+    font-family: 'Anton', sans-serif;
+    font-size: 2rem;
+    color: var(--jeo-gold);
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+  }
+
+  .overlay-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 4rem;
+    text-align: center;
+    overflow-y: auto;
+  }
+
+  .q-text, .a-text {
+    font-family: 'Libre Caslon Text', Georgia, serif;
+    font-size: clamp(1.4rem, 2.8vw, 2.2rem);
+    line-height: 1.45;
+    color: var(--cream);
+    max-width: 1100px;
+    letter-spacing: 0.01em;
+  }
+  .q-text strong { color: var(--jeo-gold); }
+  .a-text {
+    display: none;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 2px dashed var(--jeo-gold);
+    color: var(--jeo-gold);
+    font-weight: 400;
+  }
+  .a-text.active { display: block; }
+  .a-label {
+    font-family: 'Anton', sans-serif;
+    font-size: 1rem;
+    color: var(--jeo-gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+
+  .overlay-controls {
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    border-top: 2px solid var(--jeo-gold);
+    flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.25);
+  }
+  .big-btn {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.8rem 2rem;
+    border: 2px solid var(--jeo-gold);
+    background: transparent;
+    color: var(--jeo-gold);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .big-btn:hover {
+    background: var(--jeo-gold);
+    color: var(--jeo-navy);
+  }
+  .big-btn.primary {
+    background: var(--jeo-gold);
+    color: var(--jeo-navy);
+  }
+  .big-btn.primary:hover {
+    background: var(--jeo-gold-bright);
+  }
+
+  /* ================= Daily Double screen ================= */
+  .dd-splash {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    animation: ddPulse 0.6s ease-out;
+  }
+  .dd-splash.active { display: flex; }
+
+  @keyframes ddPulse {
+    0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+    70% { transform: scale(1.1) rotate(2deg); }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .dd-title {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(3rem, 9vw, 7rem);
+    color: var(--jeo-gold);
+    text-shadow:
+      4px 4px 0 var(--du-crimson),
+      8px 8px 0 rgba(0, 0, 0, 0.4);
+    letter-spacing: 0.1em;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+  .dd-subtitle {
+    font-family: 'Libre Caslon Text', serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--cream);
+    margin-top: 2rem;
+    max-width: 700px;
+  }
+  .dd-wager {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  .dd-wager label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--jeo-gold);
+  }
+  .dd-wager input {
+    font-family: 'Anton', sans-serif;
+    font-size: 2.5rem;
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--jeo-gold);
+    border: 2px solid var(--jeo-gold);
+    padding: 0.4rem 1rem;
+    width: 250px;
+    text-align: center;
+    border-radius: 3px;
+    outline: none;
+  }
+  .dd-team-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    max-width: 600px;
+  }
+  .dd-team-btn {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+    border: 2px solid rgba(244, 196, 48, 0.4);
+    background: transparent;
+    color: var(--cream);
+    cursor: pointer;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .dd-team-btn.selected {
+    background: var(--jeo-gold);
+    color: var(--jeo-navy);
+    border-color: var(--jeo-gold);
+  }
+
+  /* ================= Scenario card ================= */
+  .scenario-box {
+    background: rgba(139, 0, 0, 0.15);
+    border-left: 4px solid var(--du-crimson-bright);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    max-width: 1000px;
+    font-family: 'Libre Caslon Text', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--cream);
+    line-height: 1.5;
+    text-align: left;
+  }
+  .scenario-box::before {
+    content: "SCENARIO";
+    display: block;
+    font-family: 'Oswald', sans-serif;
+    font-style: normal;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--du-crimson-bright);
+    margin-bottom: 0.4rem;
+  }
+
+  /* ================= Help footer ================= */
+  .kbd {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.7rem;
+    padding: 0.1rem 0.35rem;
+    background: rgba(244, 196, 48, 0.15);
+    border: 1px solid var(--jeo-gold);
+    border-radius: 2px;
+    color: var(--jeo-gold);
+    margin: 0 0.2rem;
+  }
+  .help {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.75rem;
+    color: rgba(250, 246, 237, 0.55);
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <div>
+    <h1>INFO 1020 · Midterm Review Jeopardy</h1>
+    <div class="subtitle">Analytics II: Business Statistics & Analysis — Spring 2026</div>
+  </div>
+  <div class="banner-controls">
+    <span class="help"><span class="kbd">ESC</span> Return to board</span>
+    <button class="btn" onclick="resetAll()">↺ Reset Game</button>
+  </div>
+</div>
+
+<div class="main-area">
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="score-panel" id="scorePanel">
+    <h2>★ Teams ★</h2>
+    <!-- Teams rendered by JS -->
+  </div>
+</div>
+
+<!-- Question overlay -->
+<div class="overlay" id="overlay">
+  <div class="overlay-topbar">
+    <div class="overlay-category" id="ovCategory"></div>
+    <div class="overlay-value" id="ovValue"></div>
+  </div>
+
+  <!-- Daily Double splash -->
+  <div class="dd-splash" id="ddSplash">
+    <div class="dd-title">Daily Double!</div>
+    <div class="dd-subtitle">Select the team answering, then enter their wager (up to their current score, or up to $500 if their score is below $500).</div>
+    <div class="dd-team-select" id="ddTeamSelect"></div>
+    <div class="dd-wager">
+      <label for="ddWagerInput">Wager</label>
+      <input type="number" id="ddWagerInput" min="0" step="50" placeholder="0">
+    </div>
+    <button class="big-btn primary" style="margin-top: 2rem;" onclick="confirmWager()">Confirm &amp; Show Question</button>
+  </div>
+
+  <!-- Regular question content -->
+  <div class="overlay-content" id="overlayContent">
+    <div class="q-text" id="qText"></div>
+    <div class="a-text" id="aText">
+      <div class="a-label">— Answer —</div>
+      <div id="aBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay-controls" id="overlayControls">
+    <button class="big-btn" id="revealBtn" onclick="revealAnswer()">Reveal Answer</button>
+    <button class="big-btn primary" onclick="closeOverlay()">Return to Board</button>
+  </div>
+</div>
+
+<script>
+// ================= Game Data =================
+const CATEGORIES = [
+  "Know Your Rules",
+  "Pick the Distribution",
+  "Sample Like a Pro",
+  "Hit the Back of the Net",
+  "Coach's Decision"
+];
+
+const VALUES = [100, 200, 300, 400, 500];
+
+// Questions indexed by [categoryIndex][valueIndex]
+const QUESTIONS = {
+  // ========= Category 1: Know Your Rules =========
+  "0-0": {
+    q: "When calculating a confidence interval for a mean, which critical value should you use when the population standard deviation is unknown?",
+    a: "<strong>t</strong> (the Student's t-distribution critical value)"
+  },
+  "0-1": {
+    q: "What is the formula for the margin of error in a confidence interval for a population mean (σ unknown)?",
+    a: "ME = t* × (s / √n)<br><br><em>Using z* × (σ/√n) is accepted if the student specifies \"σ known\" as the condition.</em>"
+  },
+  "0-2": {
+    q: "Name the four discrete distributions covered this quarter <em>besides</em> the \"given\" (user-defined) distribution.",
+    a: "<strong>Uniform, Binomial, Geometric, Poisson</strong><br><br><em>Negative Binomial is acceptable as a substitute for one of the above — we discussed it as a close cousin of Geometric.</em>"
+  },
+  "0-3": {
+    q: "In a 95% confidence interval, what does the \"95%\" actually refer to? Give a one-sentence precise interpretation.",
+    a: "If we repeated this sampling process many times, <strong>95% of the resulting intervals</strong> would contain the true population parameter.<br><br><em>NOT: \"there's a 95% chance the true mean is in this interval.\" The probability is in the procedure, not the specific interval.</em>"
+  },
+  "0-4": {
+    q: "Write out the complete formula for a confidence interval for a population mean when σ is unknown, and name every symbol.",
+    a: "<strong>x̄ ± t* · (s / √n)</strong><br><br>x̄ = sample mean (point estimate)<br>t* = critical value from t-distribution with df = n − 1<br>s = sample standard deviation<br>n = sample size<br><br><em>The df detail is required for full credit.</em>"
+  },
+
+  // ========= Category 2: Pick the Distribution =========
+  "1-0": {
+    q: "You roll a fair 6-sided die once. Which distribution describes the outcome?",
+    a: "<strong>Uniform (discrete)</strong> — all six outcomes are equally likely."
+  },
+  "1-1": {
+    q: "LaunchPad makes 50 outbound sales calls. Each has a 12% chance of converting, independent of the others. What distribution describes the number of conversions?",
+    a: "<strong>Binomial</strong><br><br>Because: fixed n = 50, two outcomes per trial, constant p = 0.12, independent trials."
+  },
+  "1-2": {
+    q: "A DU goalkeeper tracks how many shots on goal he faces before the first goal is scored against him. What distribution applies?",
+    a: "<strong>Geometric</strong><br><br>We're waiting for the <em>first</em> \"success\" (goal scored against) — the number of trials until it happens."
+  },
+  "1-3": {
+    q: "The DU soccer stadium averages <strong>3.2 major injury incidents per season</strong>. What distribution models the number of injury incidents in any given season, and what's the one parameter you'd need?",
+    a: "<strong>Poisson</strong><br><br>Parameter: λ = 3.2 (mean rate of events per time period).<br><br><em>Poisson applies whenever we count events per fixed time interval / space.</em>"
+  },
+  "1-4": {
+    q: "LaunchPad auditors check tickets until they find the <strong>third major issue</strong>. A teammate says \"this is binomial since each ticket is major or minor.\" Why are they wrong, and what distribution actually applies?",
+    a: "Binomial requires a <strong>fixed number of trials</strong>. Here we stop when the 3rd success occurs, so the number of trials is <em>random</em>.<br><br>The correct distribution is <strong>Negative Binomial</strong> (waiting for the k-th success).<br><br><em>Binomial counts successes in fixed n. Negative Binomial counts trials until k successes. When k = 1, it reduces to Geometric.</em>"
+  },
+
+  // ========= Category 3: Sample Like a Pro =========
+  "2-0": {
+    q: "What does \"SRS\" stand for?",
+    a: "<strong>Simple Random Sample</strong>"
+  },
+  "2-1": {
+    q: "<strong>True or False:</strong> In a stratified random sample, every member of the population has an equal chance of being selected.",
+    a: "<strong>False.</strong><br><br>Stratification divides the population into subgroups (strata) and samples within each. By design, selection probabilities can differ across strata to guarantee representation."
+  },
+  "2-2": {
+    q: "A coach wants a sample of 30 players from the <strong>22-player men's soccer roster</strong> and the <strong>28-player women's soccer roster</strong> that fairly represents both teams. SRS from the combined list, or stratified? Why?",
+    a: "<strong>Stratified</strong> — stratify by team.<br><br>An SRS from the combined list could by chance draw mostly men's OR mostly women's players. Stratifying guarantees representation from both teams proportional to roster size."
+  },
+  "2-3": {
+    q: "A DU researcher posts a survey about game-day experience on the Pioneers' fan Twitter/X account. She gets 200 responses. <strong>Name the bias and explain the mechanism</strong> in one sentence.",
+    a: "<strong>Voluntary response bias</strong> (selection bias also acceptable).<br><br>Only fans who both follow the account AND feel strongly enough to respond participate — so the sample over-represents superfans and disgruntled fans, while missing casual and neutral attendees."
+  },
+  "2-4": {
+    q: "The LaunchPad QA team wants to estimate mean ticket resolution time. They sample <strong>100 tickets from Mondays only</strong> because \"Monday is a normal business day.\" <strong>Identify the bias and recommend a specific fix.</strong>",
+    a: "<strong>Bias:</strong> Selection / non-representative sampling. Monday tickets may systematically differ — weekend backlog spillover, specific customer types, etc.<br><br><strong>Fix:</strong> Draw an SRS (or stratified sample by day-of-week) across the full week or month. Any defensible random or stratified design drawn from the full ticket population gets credit."
+  },
+
+  // ========= Category 4: Hit the Back of the Net =========
+  "3-0": {
+    q: "Open the <strong>DU Men's Soccer 2025 CI Dataset</strong> Excel file. What was the team's final record for 2025 (wins, losses, ties)?",
+    a: "<strong>12 wins, 7 losses, 3 ties (12–7–3)</strong><br><br><em>Summit League regular season and tournament champions; NCAA 2nd Round.</em>"
+  },
+  "3-1": {
+    q: "From the Excel file: What was the <strong>sample mean total goals per game</strong> across the 2025 season (n = 22 games)?",
+    a: "<strong>x̄ = 3.00 goals per game</strong><br><br><em>Total goals per game = DU goals + opponent goals, averaged across 22 games.</em>"
+  },
+  "3-2": {
+    q: "Compute the <strong>95% confidence interval</strong> for the mean total goals per game. Show the formula and all inputs (x̄, s, SE, t*, ME). Round bounds to 2 decimal places.",
+    a: "<strong>Inputs:</strong><br>x̄ = 3.00, s = 1.345, n = 22<br>SE = s/√n = 1.345/√22 = <strong>0.287</strong><br>df = 21, t*(0.025, 21) = <strong>2.080</strong><br>ME = 2.080 × 0.287 = <strong>0.596</strong><br><br><strong>95% CI: (2.40, 3.60)</strong>"
+  },
+  "3-3": {
+    q: "If we only used the <strong>6 Summit League conference games</strong> (regular season, not tournament), would the 95% CI get <strong>wider or narrower</strong> compared to the full-season CI? Why?",
+    a: "<strong>WIDER</strong><br><br>Two effects compound:<br>① Smaller n → larger SE (s/√n grows)<br>② df drops from 21 to 5 → t* jumps from 2.080 to ≈ <strong>2.571</strong><br><br>Both effects widen the interval. Takeaway: smaller samples give <em>less precise</em> estimates."
+  },
+  "3-4": {
+    q: "Construct a <strong>99% confidence interval</strong> for the mean <strong>Denver goals scored</strong> per game (not total goals). Show all work. Then explain what changed mathematically when you moved from 95% to 99%, and what it means intuitively.",
+    a: "<strong>Work:</strong><br>x̄ = 1.73, s = 1.032, n = 22<br>SE = 1.032/√22 = <strong>0.220</strong><br>df = 21, t*(0.005, 21) = <strong>2.831</strong><br>ME = 2.831 × 0.220 = <strong>0.623</strong><br><br><strong>99% CI: (1.10, 2.35)</strong><br><br><strong>What changed:</strong> t* grew from 2.080 → 2.831, so ME grew and the interval widened.<br><br><strong>Intuition:</strong> Higher confidence = wider net = more certainty we captured the true mean, but <em>less precision</em> about exactly where it lies. You can't have both."
+  },
+
+  // ========= Category 5: Coach's Decision =========
+  "4-0": {
+    q: "The 95% CI for mean total goals per DU men's soccer game is <strong>(2.40, 3.60)</strong>. Write a <strong>one-sentence correct interpretation</strong> in plain English.",
+    a: "\"We are 95% confident that the true mean total goals per 2025 DU men's soccer game falls between 2.40 and 3.60.\"<br><br><em>Accept variations that correctly place confidence in the interval/procedure, not in the parameter being random.</em>"
+  },
+  "4-1": {
+    q: "A student says: \"We're 95% sure the <strong>next</strong> DU game will have between 2.40 and 3.60 total goals.\" In one sentence, <strong>why is this wrong</strong>?",
+    a: "A CI is about the <strong>mean across many games</strong>, not the outcome of any single game.<br><br>Individual games vary much more widely — the 2025 season saw anywhere from 0 to 6 total goals in a single game. CIs quantify uncertainty in the mean, not predict a single observation."
+  },
+  "4-2": {
+    q: "A rival team's 95% CI for their mean total goals per game is <strong>(3.10, 4.20)</strong>. Compare to Denver's <strong>(2.40, 3.60)</strong>. <strong>What can you conclude?</strong>",
+    a: "The intervals <strong>OVERLAP</strong> in the range (3.10, 3.60).<br><br>Therefore, we <strong>cannot confidently conclude</strong> that the rival's true mean differs from Denver's. Overlap does not prove equality, but it does prevent us from claiming a reliable difference. A formal hypothesis test (or more data) would be needed.<br><br><em>Award credit for recognizing overlap AND practicing inferential caution.</em>"
+  },
+  "4-3": {
+    q: "Coach Franks is considering a new offensive strategy. The 2025 season's mean DU goals per game was <strong>1.73</strong>. The first 8 games under the new strategy produce a 95% CI for mean DU goals of <strong>(2.15, 3.05)</strong>. <strong>What does this tell you, and what would you recommend?</strong>",
+    a: "The new strategy's CI (2.15, 3.05) <strong>does NOT overlap</strong> with the historical point of 1.73 — the entire lower bound (2.15) is above 1.73.<br><br><strong>Interpretation:</strong> This is evidence the new strategy is associated with higher mean goals per game.<br><br><strong>Recommendation:</strong> Continue piloting to grow the sample (n = 8 is small, which is why the CI is wide). After 15–20 games, run a formal two-sample test or comparison."
+  },
+  "4-4": {
+    q: "<strong>Daily Double — For Your Wager.</strong><br><br>Draft a 3-sentence \"So What / Now What\" memo to the <strong>Athletic Director</strong>, based on this scenario: the 2025 Denver men's soccer team had a 95% CI for mean total goals per game of <strong>(2.40, 3.60)</strong>. Attendance revenue is projected to correlate with offensive performance. Your memo must include:<br>(1) the estimate with uncertainty,<br>(2) a concrete business takeaway,<br>(3) a next-step recommendation.",
+    a: "<strong>Model answer:</strong><br><br>\"Our 2025 men's soccer team averaged 3.0 total goals per game, with 95% confidence that the true mean falls between 2.4 and 3.6 — solidly above the threshold typically associated with strong fan engagement. <em>[Business takeaway]</em> This supports the attendance-revenue projections built into the FY26 athletic department budget. <em>[Recommendation]</em> I recommend we invest in offensive recruiting priorities heading into fall 2026, and re-compute this interval after the first 10 games of the new season to confirm the trend holds.\"<br><br><strong>Full credit requires:</strong><br>(a) Correct statement of point estimate + interval<br>(b) Plain-English business interpretation (no unexplained jargon)<br>(c) Concrete, actionable next step<br><br><em>Reject formula-heavy or jargon-heavy memos — executives need plain business English.</em>",
+    dailyDouble: true
+  }
+};
+
+// ================= State =================
+const teams = [
+  { name: "Team 1", score: 0 },
+  { name: "Team 2", score: 0 },
+  { name: "Team 3", score: 0 },
+  { name: "Team 4", score: 0 },
+  { name: "Team 5", score: 0 },
+  { name: "Team 6", score: 0 }
+];
+const visited = new Set();
+let currentKey = null; // e.g. "3-2"
+let currentValue = 0;
+let ddWager = 0;
+let ddTeam = -1;
+
+// ================= Board rendering =================
+function buildBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+
+  CATEGORIES.forEach(cat => {
+    const div = document.createElement('div');
+    div.className = 'category';
+    div.textContent = cat;
+    board.appendChild(div);
+  });
+
+  VALUES.forEach((val, vIdx) => {
+    CATEGORIES.forEach((_, cIdx) => {
+      const key = `${cIdx}-${vIdx}`;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.textContent = `$${val}`;
+      cell.dataset.key = key;
+      cell.dataset.value = val;
+      if (visited.has(key)) cell.classList.add('played');
+      cell.onclick = () => openCell(cIdx, vIdx);
+      board.appendChild(cell);
+    });
+  });
+}
+
+// ================= Score panel =================
+function buildScorePanel() {
+  const panel = document.getElementById('scorePanel');
+  panel.innerHTML = '<h2>★ Teams ★</h2>';
+  teams.forEach((t, idx) => {
+    const div = document.createElement('div');
+    div.className = 'team';
+    div.innerHTML = `
+      <input class="team-name" value="${t.name}" onchange="renameTeam(${idx}, this.value)">
+      <div class="score-row">
+        <div class="score ${t.score < 0 ? 'negative' : ''}" id="score-${idx}">$${t.score}</div>
+      </div>
+      <div class="score-btns">
+        ${VALUES.map(v => `<button class="score-btn" onclick="adjust(${idx}, ${v})">+${v}</button>`).join('')}
+      </div>
+      <div class="score-btns">
+        ${VALUES.map(v => `<button class="score-btn minus" onclick="adjust(${idx}, ${-v})">−${v}</button>`).join('')}
+      </div>
+    `;
+    panel.appendChild(div);
+  });
+}
+
+function renameTeam(idx, val) {
+  teams[idx].name = val || `Team ${idx+1}`;
+}
+
+function adjust(idx, delta) {
+  teams[idx].score += delta;
+  updateScoreDisplay(idx);
+}
+
+function updateScoreDisplay(idx) {
+  const el = document.getElementById(`score-${idx}`);
+  el.textContent = `$${teams[idx].score}`;
+  el.classList.toggle('negative', teams[idx].score < 0);
+}
+
+// ================= Cell → Question flow =================
+function openCell(cIdx, vIdx) {
+  const key = `${cIdx}-${vIdx}`;
+  if (visited.has(key)) return;
+  currentKey = key;
+  currentValue = VALUES[vIdx];
+
+  const data = QUESTIONS[key];
+  document.getElementById('ovCategory').textContent = CATEGORIES[cIdx];
+  document.getElementById('ovValue').textContent = `$${currentValue}`;
+
+  const overlay = document.getElementById('overlay');
+  overlay.classList.add('active');
+
+  if (data.dailyDouble) {
+    showDailyDoubleSplash();
+  } else {
+    showQuestion();
+  }
+}
+
+function showDailyDoubleSplash() {
+  document.getElementById('ddSplash').classList.add('active');
+  document.getElementById('overlayContent').style.display = 'none';
+  document.getElementById('overlayControls').style.display = 'none';
+
+  // Populate team select
+  const sel = document.getElementById('ddTeamSelect');
+  sel.innerHTML = '';
+  teams.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'dd-team-btn';
+    b.textContent = `${t.name} ($${t.score})`;
+    b.onclick = () => selectDdTeam(i, b);
+    sel.appendChild(b);
+  });
+
+  document.getElementById('ddWagerInput').value = '';
+  ddTeam = -1;
+}
+
+function selectDdTeam(idx, btn) {
+  ddTeam = idx;
+  document.querySelectorAll('.dd-team-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  // Suggest max wager
+  const maxWager = Math.max(teams[idx].score, 500);
+  const input = document.getElementById('ddWagerInput');
+  input.max = maxWager;
+  input.placeholder = `Max $${maxWager}`;
+}
+
+function confirmWager() {
+  if (ddTeam < 0) {
+    alert('Select a team first.');
+    return;
+  }
+  const val = parseInt(document.getElementById('ddWagerInput').value);
+  if (isNaN(val) || val < 0) {
+    alert('Enter a valid wager.');
+    return;
+  }
+  const maxWager = Math.max(teams[ddTeam].score, 500);
+  if (val > maxWager) {
+    alert(`Wager cannot exceed $${maxWager}.`);
+    return;
+  }
+  ddWager = val;
+  currentValue = val;
+  document.getElementById('ovValue').textContent = `Wager: $${val}`;
+  document.getElementById('ddSplash').classList.remove('active');
+  showQuestion();
+}
+
+function showQuestion() {
+  const data = QUESTIONS[currentKey];
+  document.getElementById('qText').innerHTML = data.q;
+  document.getElementById('aBody').innerHTML = data.a;
+  document.getElementById('aText').classList.remove('active');
+  document.getElementById('revealBtn').style.display = '';
+  document.getElementById('overlayContent').style.display = '';
+  document.getElementById('overlayControls').style.display = '';
+}
+
+function revealAnswer() {
+  document.getElementById('aText').classList.add('active');
+  document.getElementById('revealBtn').style.display = 'none';
+}
+
+function closeOverlay() {
+  if (!currentKey) return;
+  visited.add(currentKey);
+  document.getElementById('overlay').classList.remove('active');
+  document.getElementById('ddSplash').classList.remove('active');
+  document.getElementById('overlayContent').style.display = '';
+  document.getElementById('overlayControls').style.display = '';
+  currentKey = null;
+  ddTeam = -1;
+  ddWager = 0;
+  buildBoard();
+}
+
+// ================= Reset =================
+function resetAll() {
+  if (!confirm('Reset the entire game — clear all scores and revealed questions?')) return;
+  teams.forEach(t => t.score = 0);
+  visited.clear();
+  buildScorePanel();
+  buildBoard();
+}
+
+// ================= Keyboard =================
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('overlay').classList.contains('active')) {
+      closeOverlay();
+    }
+  }
+});
+
+// ================= Init =================
+buildBoard();
+buildScorePanel();
+</script>
+</body>
+</html>
