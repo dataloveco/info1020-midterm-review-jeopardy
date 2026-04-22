@@ -61,4 +61,4 @@ Created for educational use at the University of Denver. Feel free to fork and a
 
 ---
 
-*Built by Jasmine Walker Motupalli, instructor · Daniels College of Business · Spring 2026*
+*Built by Jasmine Walker Motupalli, Instructor · Daniels College of Business · Spring 2026*
